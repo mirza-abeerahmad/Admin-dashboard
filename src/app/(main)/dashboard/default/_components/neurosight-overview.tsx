@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Activity, AlertTriangle, Camera, Clock3, Fingerprint, Radio, ShieldCheck } from "lucide-react";
 
 import { cn } from "cn";
@@ -31,42 +33,52 @@ function SummaryCards() {
       value: `${connectedCameras} / ${cameras.length}`,
       description: `${attentionCount} feed${attentionCount === 1 ? "" : "s"} need attention`,
       icon: Camera,
+      href: "/cameras",
     },
     {
       label: "Open alerts",
       value: String(openAlerts).padStart(2, "0"),
       description: "Activity requiring review",
       icon: AlertTriangle,
+      href: "/alerts",
     },
     {
       label: "Recent events",
       value: String(events.length).padStart(2, "0"),
       description: "Sample event records",
       icon: Activity,
+      href: "/events",
     },
     {
       label: "Face profiles",
       value: String(people.length).padStart(2, "0"),
       description: "Illustrative sample profiles",
       icon: Fingerprint,
+      href: "/people",
     },
   ];
 
   return (
     <section aria-label="Monitoring summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {summary.map(({ description, icon: Icon, label, value }) => (
-        <Card className="gap-0 py-4" key={label}>
-          <CardContent className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-muted-foreground text-sm">{label}</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-              <p className="text-muted-foreground mt-1 text-xs">{description}</p>
-            </div>
-            <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-              <Icon aria-hidden="true" className="size-4" />
-            </span>
-          </CardContent>
-        </Card>
+      {summary.map(({ description, href, icon: Icon, label, value }) => (
+        <Link
+          className="block rounded-xl outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring"
+          href={href}
+          key={label}
+        >
+          <Card className="gap-0 py-4 transition-colors hover:bg-muted/30">
+            <CardContent className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-muted-foreground text-sm">{label}</p>
+                <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+                <p className="text-muted-foreground mt-1 text-xs">{description}</p>
+              </div>
+              <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
+                <Icon aria-hidden="true" className="size-4" />
+              </span>
+            </CardContent>
+          </Card>
+        </Link>
       ))}
     </section>
   );
@@ -76,40 +88,45 @@ function CameraCard({ camera }: { camera: (typeof cameras)[number] }) {
   const isConnected = camera.status === "connected";
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <CardHeader className="flex items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <CardTitle className="truncate text-sm">{camera.name}</CardTitle>
-          <CardDescription className="mt-1">
-            {camera.code} <span aria-hidden="true">·</span> {camera.location}
-          </CardDescription>
-        </div>
-        <StatusBadge status={camera.status} />
-      </CardHeader>
-      <CardContent className="px-4 pb-4">
-        <CameraPlaceholder offline={!isConnected} />
-        <div className="text-muted-foreground mt-3 flex items-center justify-between gap-2 text-xs">
-          <span>
-            {camera.protocol} <span aria-hidden="true">·</span> {camera.resolution}
-          </span>
-          <span className="tabular-nums">{camera.fps} FPS</span>
-        </div>
-        <div className="text-muted-foreground mt-2 flex items-center justify-between gap-2 text-xs">
-          <span>
-            Liveness{" "}
-            {camera.liveness.status === "pass"
-              ? "verified"
-              : camera.liveness.status === "spoof-attempt"
-                ? "spoof attempt"
-                : "not checked"}
-          </span>
-          <span className="flex items-center gap-1 tabular-nums">
-            <Clock3 aria-hidden="true" className="size-3" />
-            {camera.liveness.score}%
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+    <Link
+      className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      href={`/cameras/${camera.code}`}
+    >
+      <Card className="gap-0 overflow-hidden py-0 transition-colors hover:border-primary/40 hover:bg-muted/20">
+        <CardHeader className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <CardTitle className="truncate text-sm">{camera.name}</CardTitle>
+            <CardDescription className="mt-1">
+              {camera.code} <span aria-hidden="true">·</span> {camera.location}
+            </CardDescription>
+          </div>
+          <StatusBadge status={camera.status} />
+        </CardHeader>
+        <CardContent className="px-4 pb-4">
+          <CameraPlaceholder offline={!isConnected} />
+          <div className="text-muted-foreground mt-3 flex items-center justify-between gap-2 text-xs">
+            <span>
+              {camera.protocol} <span aria-hidden="true">·</span> {camera.resolution}
+            </span>
+            <span className="tabular-nums">{camera.fps} FPS</span>
+          </div>
+          <div className="text-muted-foreground mt-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              Liveness{" "}
+              {camera.liveness.status === "pass"
+                ? "verified"
+                : camera.liveness.status === "spoof-attempt"
+                  ? "spoof attempt"
+                  : "not checked"}
+            </span>
+            <span className="flex items-center gap-1 tabular-nums">
+              <Clock3 aria-hidden="true" className="size-3" />
+              {camera.liveness.score}%
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 
@@ -151,7 +168,11 @@ function AlertsPanel() {
           const camera = cameras.find((item) => item.code === alert.cameraCode);
 
           return (
-            <article className="border-border flex gap-3 rounded-lg border p-3" key={alert.id}>
+            <Link
+              className="border-border flex gap-3 rounded-lg border p-3 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+              href="/alerts"
+              key={alert.id}
+            >
               <span
                 className={cn(
                   "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
@@ -174,9 +195,43 @@ function AlertsPanel() {
                   {camera?.name ?? alert.cameraCode} <span aria-hidden="true">·</span> {alert.time}
                 </p>
               </div>
-            </article>
+            </Link>
           );
         })}
+      </CardContent>
+    </Card>
+  );
+}
+
+function CameraHealthSummary() {
+  const connectedCount = cameras.filter((camera) => camera.streamStatus === "live").length;
+  const offlineCount = cameras.length - connectedCount;
+  const passingCount = cameras.filter((camera) => camera.liveness.status === "pass").length;
+  const spoofCount = cameras.filter((camera) => camera.liveness.status === "spoof-attempt").length;
+  const uncheckedCount = cameras.filter((camera) => camera.liveness.status === "not-checked").length;
+
+  return (
+    <Card className="gap-0">
+      <CardHeader>
+        <CardTitle>Camera health</CardTitle>
+        <CardDescription>Sample connection and liveness status.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm">Connection</span>
+          <div className="flex flex-wrap justify-end gap-2">
+            <StatusBadge status="connected">{connectedCount} connected</StatusBadge>
+            <StatusBadge status="offline">{offlineCount} offline</StatusBadge>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm">Liveness</span>
+          <div className="flex flex-wrap justify-end gap-2">
+            <StatusBadge status="connected">{passingCount} pass</StatusBadge>
+            {spoofCount > 0 && <StatusBadge status="critical">{spoofCount} review</StatusBadge>}
+            {uncheckedCount > 0 && <StatusBadge status="info">{uncheckedCount} unchecked</StatusBadge>}
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
@@ -226,68 +281,74 @@ function MonitoringProfile() {
   );
 }
 
-function ActivityTable() {
+function RecentEventsList() {
+  const recentEvents = visibleEvents.slice(0, 5);
+
   return (
     <Card className="gap-0">
       <CardHeader className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <CardTitle>Recent activity</CardTitle>
+          <CardTitle>Recent events</CardTitle>
           <CardDescription className="mt-1">
-            Showing {visibleEvents.length} of {events.length} sample event records.
+            Latest sample activity across your cameras.
           </CardDescription>
         </div>
         <Button asChild size="sm" variant="outline">
-          <a href="#activity-table">
+          <Link href="/events">
             <Activity aria-hidden="true" data-icon="inline-start" />
-            Activity log
-          </a>
+            View event log
+          </Link>
         </Button>
       </CardHeader>
-      <CardContent className="px-0 pb-0">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[38rem] text-left text-sm" id="activity-table">
-            <thead className="bg-muted/50 text-muted-foreground text-xs">
-              <tr>
-                <th className="px-4 py-3 font-medium" scope="col">
-                  Time
-                </th>
-                <th className="px-4 py-3 font-medium" scope="col">
-                  Camera
-                </th>
-                <th className="px-4 py-3 font-medium" scope="col">
-                  Activity
-                </th>
-                <th className="px-4 py-3 font-medium" scope="col">
-                  Classification
-                </th>
-                <th className="px-4 py-3 font-medium" scope="col">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-border divide-y">
-              {visibleEvents.map((event) => {
-                const camera = cameras.find((item) => item.code === event.cameraCode);
+      <CardContent className="grid gap-3">
+        {recentEvents.map((event) => {
+          const camera = cameras.find((item) => item.code === event.cameraCode);
 
-                return (
-                  <tr key={event.id}>
-                    <td className="text-muted-foreground px-4 py-3 tabular-nums">{event.time}</td>
-                    <td className="px-4 py-3">{camera?.name ?? event.cameraCode}</td>
-                    <td className="px-4 py-3">{event.activity}</td>
-                    <td className="text-muted-foreground px-4 py-3">{event.classification}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={event.status === "review" ? "review" : "info"}>
-                        {event.status === "review" ? "Review" : "Logged"}
-                      </StatusBadge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+          return (
+            <div className="flex items-start justify-between gap-3 border-b pb-3 last:border-0 last:pb-0" key={event.id}>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{event.activity}</p>
+                <p className="text-muted-foreground mt-1 truncate text-xs">
+                  {camera?.name ?? event.cameraCode} <span aria-hidden="true">·</span> {event.personLabel}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <span className="text-muted-foreground text-xs">{event.time}</span>
+                <StatusBadge status={event.status === "review" ? "review" : "info"}>
+                  {event.status === "review" ? "Review" : "Logged"}
+                </StatusBadge>
+              </div>
+            </div>
+          );
+        })}
       </CardContent>
     </Card>
+  );
+}
+
+function QuickActions() {
+  return (
+    <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
+      <p className="text-muted-foreground mr-1 text-sm font-medium">Quick actions</p>
+      <Button asChild size="sm" variant="outline">
+        <Link href="/people/new">
+          <Fingerprint aria-hidden="true" data-icon="inline-start" />
+          Add person
+        </Link>
+      </Button>
+      <Button asChild size="sm" variant="outline">
+        <Link href="/cameras">
+          <Camera aria-hidden="true" data-icon="inline-start" />
+          Add camera
+        </Link>
+      </Button>
+      <Button asChild size="sm" variant="outline">
+        <Link href="/users/new">
+          <ShieldCheck aria-hidden="true" data-icon="inline-start" />
+          Add user
+        </Link>
+      </Button>
+    </section>
   );
 }
 
@@ -298,16 +359,16 @@ export function NeuroSightOverview() {
         actions={
           <>
             <Button asChild variant="outline">
-              <a href="#camera-feeds-heading">
+              <Link href="/cameras">
                 <Camera aria-hidden="true" data-icon="inline-start" />
                 Camera feeds
-              </a>
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="#activity-table">
+              <Link href="/events">
                 <Activity aria-hidden="true" data-icon="inline-start" />
-                Event activity
-              </a>
+                Event logs
+              </Link>
             </Button>
           </>
         }
@@ -317,14 +378,16 @@ export function NeuroSightOverview() {
       />
       <DemoBanner />
       <SummaryCards />
+      <QuickActions />
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(19rem,0.85fr)]">
         <CameraSection />
         <div className="grid content-start gap-4">
           <AlertsPanel />
+          <CameraHealthSummary />
           <MonitoringProfile />
         </div>
       </div>
-      <ActivityTable />
+      <RecentEventsList />
     </main>
   );
 }
