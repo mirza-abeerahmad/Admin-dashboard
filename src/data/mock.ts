@@ -30,6 +30,14 @@ export interface Person {
   name: string;
   type: PersonType;
   access: "active" | "pending";
+  notes: string;
+  photoCount: number;
+  consentStatus: "granted" | "pending";
+  enrolledDate: string;
+  lastSeen: {
+    cameraCode: string;
+    time: string;
+  } | null;
 }
 
 export interface Alert {
@@ -214,7 +222,7 @@ export const connectionHealth: ConnectionHealthPoint[] = cameras.flatMap((camera
   }),
 );
 
-export const people: Person[] = [
+const personSamples: Pick<Person, "id" | "name" | "type" | "access">[] = [
   { id: "P-001", name: "Alex Morgan", type: "owner", access: "active" },
   { id: "P-002", name: "Jordan Lee", type: "staff", access: "active" },
   { id: "P-003", name: "Sam Rivera", type: "staff", access: "active" },
@@ -234,6 +242,39 @@ export const people: Person[] = [
   { id: "P-017", name: "Harper Gray", type: "visitor", access: "active" },
   { id: "P-018", name: "Reese Taylor", type: "visitor", access: "active" },
 ];
+
+const personEnrollmentDates = [
+  "Oct 12, 2026",
+  "Oct 18, 2026",
+  "Oct 22, 2026",
+  "Oct 29, 2026",
+  "Nov 02, 2026",
+  "Nov 05, 2026",
+  "Nov 08, 2026",
+  "Nov 11, 2026",
+  "Nov 14, 2026",
+  "Nov 16, 2026",
+];
+
+const personLastSeenSamples: NonNullable<Person["lastSeen"]>[] = [
+  { cameraCode: "CAM-01", time: "Today, 09:35" },
+  { cameraCode: "CAM-02", time: "Today, 09:28" },
+  { cameraCode: "CAM-04", time: "Today, 08:56" },
+  { cameraCode: "CAM-01", time: "Yesterday, 18:42" },
+  { cameraCode: "CAM-03", time: "Yesterday, 16:10" },
+];
+
+export const people: Person[] = personSamples.map((person, index) => ({
+  ...person,
+  notes: "Sample profile notes.",
+  photoCount: 3 + (index % 3),
+  consentStatus: person.access === "active" ? "granted" : "pending",
+  enrolledDate: personEnrollmentDates[index % personEnrollmentDates.length] ?? "Oct 01, 2026",
+  lastSeen:
+    index % 6 === 5
+      ? null
+      : (personLastSeenSamples[index % personLastSeenSamples.length] ?? null),
+}));
 
 export const alerts: Alert[] = [
   {
