@@ -89,17 +89,42 @@ export interface DashboardUser {
 export interface Rule {
   id: string;
   name: string;
-  profile: "Home Guard" | "Store Monitor";
+  profile: RuleProfile;
+  templateId: string;
   description: string;
   cameraCodes: string[];
+  zoneId: string | null;
+  startTime: string;
+  endTime: string;
+  days: string[];
+  severity: AlertSeverity;
+  cooldownMinutes: number;
+  channels: RuleChannel[];
   enabled: boolean;
+}
+
+export type RuleProfile = "Home Guard" | "Store Monitor";
+export type RuleChannel = "telegram" | "email" | "dashboard";
+export type ZoneType = "restricted" | "counter" | "entrance";
+
+export interface RuleTemplate {
+  id: string;
+  name: string;
+  description: string;
+  severity: AlertSeverity;
+}
+
+export interface ZonePoint {
+  x: number;
+  y: number;
 }
 
 export interface Zone {
   id: string;
   name: string;
-  type: "entry" | "monitored" | "restricted";
+  type: ZoneType;
   cameraCode: string;
+  polygon?: ZonePoint[];
 }
 
 export interface LivenessCheck {
@@ -500,59 +525,201 @@ export const cameraAccessAssignments: CameraAccessAssignment[] = [
   { cameraCode: "CAM-04", userId: "USR-004" },
 ];
 
+export const ruleTemplates: Record<RuleProfile, RuleTemplate[]> = {
+  "Home Guard": [
+    {
+      id: "unknown-face-alert",
+      name: "Unknown face alert",
+      description: "Notify when an unrecognized person appears in a monitored area.",
+      severity: "critical",
+    },
+    {
+      id: "late-night-entry",
+      name: "Late-night entry",
+      description: "Flag entry activity during overnight hours.",
+      severity: "critical",
+    },
+    {
+      id: "entry-exit-log",
+      name: "Entry/exit log",
+      description: "Keep a sample activity log for arrivals and departures.",
+      severity: "info",
+    },
+  ],
+  "Store Monitor": [
+    {
+      id: "idle-worker",
+      name: "Idle worker",
+      description: "Review extended inactivity in the monitored work area.",
+      severity: "review",
+    },
+    {
+      id: "empty-counter",
+      name: "Empty counter",
+      description: "Notify when the sample checkout counter is left unattended.",
+      severity: "review",
+    },
+    {
+      id: "unstaffed-shop",
+      name: "Unstaffed shop",
+      description: "Flag periods when the sales area appears to have no staff present.",
+      severity: "critical",
+    },
+    {
+      id: "crowd-limit",
+      name: "Crowd limit",
+      description: "Review activity when the sample crowd threshold is exceeded.",
+      severity: "review",
+    },
+    {
+      id: "restricted-zone-entry",
+      name: "Restricted-zone entry",
+      description: "Notify when someone enters a restricted sample zone.",
+      severity: "critical",
+    },
+  ],
+};
+
+export const customRuleTemplate: RuleTemplate = {
+  id: "custom",
+  name: "Custom rule",
+  description: "Custom monitoring rule configured for this sample profile.",
+  severity: "review",
+};
+
 export const rules: Rule[] = [
   {
     id: "RUL-001",
-    name: "After-hours entry",
+    name: "Unknown face alert",
     profile: "Home Guard",
-    description: "Flag entry outside the sample schedule.",
+    templateId: "unknown-face-alert",
+    description: "Notify when an unrecognized person appears in a monitored area.",
     cameraCodes: ["CAM-01"],
+    zoneId: "ZON-001",
+    startTime: "00:00",
+    endTime: "23:59",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    severity: "critical",
+    cooldownMinutes: 5,
+    channels: ["telegram", "dashboard"],
     enabled: true,
   },
   {
     id: "RUL-002",
-    name: "Restricted-zone crossing",
+    name: "Late-night entry",
     profile: "Home Guard",
-    description: "Review movement through private zones.",
-    cameraCodes: ["CAM-01", "CAM-04"],
+    templateId: "late-night-entry",
+    description: "Flag entry activity during overnight hours.",
+    cameraCodes: ["CAM-01"],
+    zoneId: "ZON-001",
+    startTime: "22:00",
+    endTime: "05:00",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    severity: "critical",
+    cooldownMinutes: 10,
+    channels: ["email", "dashboard"],
     enabled: true,
   },
   {
     id: "RUL-003",
-    name: "Unknown face review",
+    name: "Entry/exit log",
     profile: "Home Guard",
-    description: "Highlight unmatched sample profiles.",
-    cameraCodes: ["CAM-02"],
-    enabled: false,
+    templateId: "entry-exit-log",
+    description: "Keep a sample activity log for arrivals and departures.",
+    cameraCodes: ["CAM-01", "CAM-04"],
+    zoneId: null,
+    startTime: "00:00",
+    endTime: "23:59",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    severity: "info",
+    cooldownMinutes: 1,
+    channels: ["dashboard"],
+    enabled: true,
   },
   {
     id: "RUL-004",
-    name: "Stock-room access",
+    name: "Idle worker",
     profile: "Store Monitor",
-    description: "Review entry to storage areas.",
-    cameraCodes: ["CAM-04"],
+    templateId: "idle-worker",
+    description: "Review extended inactivity in the monitored work area.",
+    cameraCodes: ["CAM-02"],
+    zoneId: "ZON-002",
+    startTime: "09:00",
+    endTime: "18:00",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    severity: "review",
+    cooldownMinutes: 15,
+    channels: ["dashboard"],
     enabled: true,
   },
   {
     id: "RUL-005",
-    name: "Entrance loitering",
+    name: "Empty counter",
     profile: "Store Monitor",
-    description: "Flag extended dwell near the entrance.",
-    cameraCodes: ["CAM-01", "CAM-02"],
+    templateId: "empty-counter",
+    description: "Notify when the sample checkout counter is left unattended.",
+    cameraCodes: ["CAM-02"],
+    zoneId: "ZON-002",
+    startTime: "09:00",
+    endTime: "18:00",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    severity: "review",
+    cooldownMinutes: 10,
+    channels: ["telegram", "dashboard"],
     enabled: true,
   },
   {
     id: "RUL-006",
-    name: "Camera health check",
+    name: "Unstaffed shop",
     profile: "Store Monitor",
-    description: "Surface cameras needing attention.",
-    cameraCodes: ["CAM-01", "CAM-02", "CAM-03", "CAM-04"],
+    templateId: "unstaffed-shop",
+    description: "Flag periods when the sales area appears to have no staff present.",
+    cameraCodes: ["CAM-01", "CAM-02"],
+    zoneId: null,
+    startTime: "09:00",
+    endTime: "18:00",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    severity: "critical",
+    cooldownMinutes: 20,
+    channels: ["email", "dashboard"],
+    enabled: true,
+  },
+  {
+    id: "RUL-007",
+    name: "Crowd limit",
+    profile: "Store Monitor",
+    templateId: "crowd-limit",
+    description: "Review activity when the sample crowd threshold is exceeded.",
+    cameraCodes: ["CAM-02"],
+    zoneId: "ZON-002",
+    startTime: "09:00",
+    endTime: "18:00",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    severity: "review",
+    cooldownMinutes: 5,
+    channels: ["telegram", "email", "dashboard"],
+    enabled: true,
+  },
+  {
+    id: "RUL-008",
+    name: "Restricted-zone entry",
+    profile: "Store Monitor",
+    templateId: "restricted-zone-entry",
+    description: "Notify when someone enters a restricted sample zone.",
+    cameraCodes: ["CAM-04"],
+    zoneId: "ZON-003",
+    startTime: "00:00",
+    endTime: "23:59",
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    severity: "critical",
+    cooldownMinutes: 5,
+    channels: ["telegram", "email", "dashboard"],
     enabled: true,
   },
 ];
 
 export const zones: Zone[] = [
-  { id: "ZON-001", name: "Main entrance", type: "entry", cameraCode: "CAM-01" },
-  { id: "ZON-002", name: "Sales floor", type: "monitored", cameraCode: "CAM-02" },
+  { id: "ZON-001", name: "Main entrance", type: "entrance", cameraCode: "CAM-01" },
+  { id: "ZON-002", name: "Checkout counter", type: "counter", cameraCode: "CAM-02" },
   { id: "ZON-003", name: "Stock room", type: "restricted", cameraCode: "CAM-04" },
 ];
