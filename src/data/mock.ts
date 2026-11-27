@@ -75,6 +75,11 @@ export interface EventRecord {
   classification: string;
   time: string;
   status: "review" | "logged";
+  date: string;
+  personLabel: string;
+  eventType: "entry" | "exit" | "zone presence" | "idle" | "alert";
+  trackId: string;
+  details: string;
 }
 
 export interface DashboardUser {
@@ -395,21 +400,70 @@ export const alerts: Alert[] = [
   },
 ];
 
-const eventTemplates = [
-  { activity: "Person detected", classification: "Recognized profile" },
-  { activity: "Entry observed", classification: "Visitor" },
-  { activity: "Zone boundary crossed", classification: "Staff" },
-  { activity: "Loitering review", classification: "Unmatched profile" },
-  { activity: "Person detected", classification: "Family" },
-  { activity: "Access observed", classification: "Owner" },
-  { activity: "Profile review", classification: "Unmatched profile" },
-  { activity: "Camera health check", classification: "System event" },
+const eventTemplates: {
+  activity: string;
+  classification: string;
+  eventType: EventRecord["eventType"];
+  details: string;
+}[] = [
+  {
+    activity: "Entry observed",
+    classification: "Recognized profile",
+    eventType: "entry",
+    details: "A person entered the monitored area.",
+  },
+  {
+    activity: "Exit observed",
+    classification: "Visitor",
+    eventType: "exit",
+    details: "A person exited the monitored area.",
+  },
+  {
+    activity: "Zone boundary crossed",
+    classification: "Staff",
+    eventType: "zone presence",
+    details: "A person was present inside a monitored zone.",
+  },
+  {
+    activity: "Loitering review",
+    classification: "Unmatched profile",
+    eventType: "idle",
+    details: "Sample activity remained stationary longer than expected.",
+  },
+  {
+    activity: "Person detected",
+    classification: "Family",
+    eventType: "entry",
+    details: "A known profile was observed in the monitored area.",
+  },
+  {
+    activity: "Access observed",
+    classification: "Owner",
+    eventType: "zone presence",
+    details: "A known profile was observed near a monitored zone.",
+  },
+  {
+    activity: "Profile review",
+    classification: "Unmatched profile",
+    eventType: "alert",
+    details: "A sample profile match requires manual review.",
+  },
+  {
+    activity: "Camera health check",
+    classification: "System event",
+    eventType: "alert",
+    details: "A sample camera health event was recorded.",
+  },
 ] as const;
 
 export const events: EventRecord[] = Array.from({ length: 60 }, (_, index) => {
   const template = eventTemplates[index % eventTemplates.length];
   const camera = cameras[index % cameras.length];
+  const person = people[(index * 7) % people.length];
   const minute = String((59 - index) % 60).padStart(2, "0");
+  const day = 27 - Math.floor(index / 20);
+  const date = `2026-11-${String(day).padStart(2, "0")}`;
+  const personLabel = index % 6 === 3 ? "Unknown" : (person?.name ?? "Unknown");
 
   return {
     id: `EVT-${String(index + 1).padStart(3, "0")}`,
@@ -418,6 +472,11 @@ export const events: EventRecord[] = Array.from({ length: 60 }, (_, index) => {
     classification: template.classification,
     time: `09:${minute}`,
     status: index % 7 === 0 ? "review" : "logged",
+    date,
+    personLabel,
+    eventType: template.eventType,
+    trackId: `TRK-${String(1000 + index).padStart(4, "0")}`,
+    details: template.details,
   };
 });
 
