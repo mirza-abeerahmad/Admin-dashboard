@@ -3,6 +3,9 @@ export type CameraProtocol = "IP" | "RTSP" | "USB";
 export type LivenessStatus = "pass" | "spoof-attempt" | "not-checked";
 export type PersonType = "owner" | "staff" | "family" | "visitor";
 export type AlertSeverity = "critical" | "review" | "info";
+export type AlertStatus = "open" | "acknowledged" | "false-alarm";
+export type AlertChannel = "telegram" | "email" | "dashboard";
+export type AlertDeliveryStatus = "sent" | "failed";
 export type UserRole = "owner" | "viewer" | "staff-agent";
 export type UserPermissionKey =
   | "viewLive"
@@ -65,7 +68,12 @@ export interface Alert {
   cameraCode: string;
   time: string;
   severity: AlertSeverity;
-  status: "open" | "acknowledged";
+  status: AlertStatus;
+  date: string;
+  personLabel: string;
+  sentAt: string;
+  reviewedAt: string | null;
+  delivery: Record<AlertChannel, AlertDeliveryStatus>;
 }
 
 export interface EventRecord {
@@ -334,6 +342,11 @@ export const alerts: Alert[] = [
     time: "09:41",
     severity: "critical",
     status: "open",
+    date: "2026-11-27",
+    personLabel: "Unknown",
+    sentAt: "09:41",
+    reviewedAt: null,
+    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-002",
@@ -343,6 +356,11 @@ export const alerts: Alert[] = [
     time: "09:35",
     severity: "review",
     status: "open",
+    date: "2026-11-27",
+    personLabel: "Robin Ellis",
+    sentAt: "09:36",
+    reviewedAt: null,
+    delivery: { telegram: "sent", email: "failed", dashboard: "sent" },
   },
   {
     id: "ALT-003",
@@ -352,6 +370,11 @@ export const alerts: Alert[] = [
     time: "09:28",
     severity: "review",
     status: "open",
+    date: "2026-11-27",
+    personLabel: "Unknown",
+    sentAt: "09:28",
+    reviewedAt: null,
+    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-004",
@@ -361,6 +384,11 @@ export const alerts: Alert[] = [
     time: "09:17",
     severity: "critical",
     status: "open",
+    date: "2026-11-27",
+    personLabel: "Unknown",
+    sentAt: "09:18",
+    reviewedAt: null,
+    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-005",
@@ -370,6 +398,11 @@ export const alerts: Alert[] = [
     time: "09:10",
     severity: "info",
     status: "open",
+    date: "2026-11-27",
+    personLabel: "Unknown",
+    sentAt: "09:10",
+    reviewedAt: null,
+    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-006",
@@ -379,6 +412,11 @@ export const alerts: Alert[] = [
     time: "08:56",
     severity: "review",
     status: "acknowledged",
+    date: "2026-11-27",
+    personLabel: "Charlie Woods",
+    sentAt: "08:57",
+    reviewedAt: "09:12",
+    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-007",
@@ -388,6 +426,11 @@ export const alerts: Alert[] = [
     time: "08:42",
     severity: "info",
     status: "acknowledged",
+    date: "2026-11-27",
+    personLabel: "Jordan Lee",
+    sentAt: "08:42",
+    reviewedAt: "09:01",
+    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-008",
@@ -396,7 +439,12 @@ export const alerts: Alert[] = [
     cameraCode: "CAM-01",
     time: "08:31",
     severity: "review",
-    status: "acknowledged",
+    status: "false-alarm",
+    date: "2026-11-27",
+    personLabel: "Unknown",
+    sentAt: "08:31",
+    reviewedAt: "08:49",
+    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
   },
 ];
 
