@@ -65,7 +65,7 @@ export const sidebarItems: NavGroup[] = [
       { id: "live-view", title: "Live View", url: "/dashboard/live-view", icon: MonitorPlay },
       { id: "alerts", title: "Alerts", url: "/dashboard/alerts", icon: BellRing },
       { id: "face-profiles", title: "Face Profiles", url: "/people", icon: ScanFace },
-      { id: "users-roles", title: "Users & Roles", url: "/dashboard/users-roles", icon: UsersRound },
+      { id: "users-roles", title: "Users & Roles", url: "/users", icon: UsersRound },
       { id: "rules", title: "Rules", url: "/dashboard/rules", icon: ShieldCheck },
       { id: "event-logs", title: "Event Logs", url: "/dashboard/event-logs", icon: Activity },
       { id: "reports", title: "Reports", url: "/dashboard/reports", icon: ChartNoAxesCombined },

@@ -4,6 +4,24 @@ export type LivenessStatus = "pass" | "spoof-attempt" | "not-checked";
 export type PersonType = "owner" | "staff" | "family" | "visitor";
 export type AlertSeverity = "critical" | "review" | "info";
 export type UserRole = "owner" | "viewer" | "staff-agent";
+export type UserPermissionKey =
+  | "viewLive"
+  | "viewEvents"
+  | "manageCameras"
+  | "managePeople"
+  | "manageRules"
+  | "manageUsers"
+  | "exportReports"
+  | "manageSettings"
+  | "acknowledgeAlerts";
+
+export interface UserPermissionDefinition {
+  key: UserPermissionKey;
+  label: string;
+  description: string;
+}
+
+export type RolePermissionDefaults = Record<UserRole, Record<UserPermissionKey, boolean>>;
 
 export interface Camera {
   code: string;
@@ -64,7 +82,8 @@ export interface DashboardUser {
   name: string;
   email: string;
   role: UserRole;
-  status: "active" | "invited";
+  status: "active" | "disabled";
+  lastLogin: string | null;
 }
 
 export interface Rule {
@@ -378,12 +397,95 @@ export const events: EventRecord[] = Array.from({ length: 60 }, (_, index) => {
 });
 
 export const mockUsers: DashboardUser[] = [
-  { id: "USR-001", name: "Alex Morgan", email: "alex@example.test", role: "owner", status: "active" },
-  { id: "USR-002", name: "Jordan Lee", email: "jordan@example.test", role: "staff-agent", status: "active" },
-  { id: "USR-003", name: "Sam Rivera", email: "sam@example.test", role: "staff-agent", status: "active" },
-  { id: "USR-004", name: "Taylor Kim", email: "taylor@example.test", role: "viewer", status: "active" },
-  { id: "USR-005", name: "Casey Patel", email: "casey@example.test", role: "viewer", status: "invited" },
+  {
+    id: "USR-001",
+    name: "Alex Morgan",
+    email: "alex@example.test",
+    role: "owner",
+    status: "active",
+    lastLogin: "Today, 09:44",
+  },
+  {
+    id: "USR-002",
+    name: "Jordan Lee",
+    email: "jordan@example.test",
+    role: "staff-agent",
+    status: "active",
+    lastLogin: "Today, 08:42",
+  },
+  {
+    id: "USR-003",
+    name: "Sam Rivera",
+    email: "sam@example.test",
+    role: "staff-agent",
+    status: "active",
+    lastLogin: "Yesterday, 18:20",
+  },
+  {
+    id: "USR-004",
+    name: "Taylor Kim",
+    email: "taylor@example.test",
+    role: "viewer",
+    status: "active",
+    lastLogin: "Nov 25, 2026",
+  },
+  {
+    id: "USR-005",
+    name: "Casey Patel",
+    email: "casey@example.test",
+    role: "viewer",
+    status: "disabled",
+    lastLogin: null,
+  },
 ];
+
+export const userPermissionDefinitions: UserPermissionDefinition[] = [
+  { key: "viewLive", label: "View live", description: "Open the mock camera live-view page." },
+  { key: "viewEvents", label: "View events", description: "Review sample alerts and event history." },
+  { key: "manageCameras", label: "Manage cameras", description: "Edit sample camera settings and access." },
+  { key: "managePeople", label: "Manage people", description: "Create and edit sample face profiles." },
+  { key: "manageRules", label: "Manage rules", description: "Edit sample monitoring rules and zones." },
+  { key: "manageUsers", label: "Manage users", description: "Invite and update sample user records." },
+  { key: "exportReports", label: "Export reports", description: "Access sample report export controls." },
+  { key: "manageSettings", label: "Manage settings", description: "Change sample workspace preferences." },
+  { key: "acknowledgeAlerts", label: "Acknowledge alerts", description: "Mark sample alerts as reviewed." },
+];
+
+export const defaultRolePermissions: RolePermissionDefaults = {
+  owner: {
+    viewLive: true,
+    viewEvents: true,
+    manageCameras: true,
+    managePeople: true,
+    manageRules: true,
+    manageUsers: true,
+    exportReports: true,
+    manageSettings: true,
+    acknowledgeAlerts: true,
+  },
+  viewer: {
+    viewLive: true,
+    viewEvents: true,
+    manageCameras: false,
+    managePeople: false,
+    manageRules: false,
+    manageUsers: false,
+    exportReports: true,
+    manageSettings: false,
+    acknowledgeAlerts: true,
+  },
+  "staff-agent": {
+    viewLive: true,
+    viewEvents: true,
+    manageCameras: true,
+    managePeople: true,
+    manageRules: true,
+    manageUsers: false,
+    exportReports: false,
+    manageSettings: false,
+    acknowledgeAlerts: true,
+  },
+};
 
 export const cameraAccessAssignments: CameraAccessAssignment[] = [
   { cameraCode: "CAM-01", userId: "USR-001" },
