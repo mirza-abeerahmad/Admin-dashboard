@@ -102,6 +102,17 @@ export interface ReportRecord {
   alertDelayMinutes: number | null;
 }
 
+export type AuditActionType = "login" | "person-enrolled" | "rule-changed" | "user-added";
+
+export interface AuditLogRecord {
+  id: string;
+  date: string;
+  time: string;
+  user: string;
+  actionType: AuditActionType;
+  action: string;
+}
+
 export interface DashboardUser {
   id: string;
   name: string;
@@ -576,6 +587,73 @@ export const reportHistory: ReportRecord[] = Array.from({ length: 360 }, (_, ind
     alertDelayMinutes: alertType === null ? null : 3 + ((index * 7) % 18),
   };
 });
+
+export const auditLog: AuditLogRecord[] = [
+  {
+    id: "AUD-001",
+    date: "2026-11-27",
+    time: "09:44",
+    user: "Alex Morgan",
+    actionType: "login",
+    action: "Signed in to the owner workspace.",
+  },
+  {
+    id: "AUD-002",
+    date: "2026-11-27",
+    time: "09:32",
+    user: "Jordan Lee",
+    actionType: "person-enrolled",
+    action: "Added sample face profile: Reese Taylor.",
+  },
+  {
+    id: "AUD-003",
+    date: "2026-11-27",
+    time: "09:18",
+    user: "Alex Morgan",
+    actionType: "rule-changed",
+    action: "Updated the Restricted-zone entry rule.",
+  },
+  {
+    id: "AUD-004",
+    date: "2026-11-26",
+    time: "18:20",
+    user: "Alex Morgan",
+    actionType: "user-added",
+    action: "Invited sample user Casey Patel.",
+  },
+  {
+    id: "AUD-005",
+    date: "2026-11-26",
+    time: "16:03",
+    user: "Sam Rivera",
+    actionType: "login",
+    action: "Signed in to the staff workspace.",
+  },
+  {
+    id: "AUD-006",
+    date: "2026-11-25",
+    time: "14:47",
+    user: "Alex Morgan",
+    actionType: "person-enrolled",
+    action: "Updated sample profile: Charlie Woods.",
+  },
+  {
+    id: "AUD-007",
+    date: "2026-11-25",
+    time: "11:12",
+    user: "Jordan Lee",
+    actionType: "rule-changed",
+    action: "Paused the Idle worker rule.",
+  },
+  {
+    id: "AUD-008",
+    date: "2026-11-24",
+    time: "08:57",
+    user: "Alex Morgan",
+    actionType: "user-added",
+    action: "Added sample viewer Taylor Kim.",
+  },
+];
 
 export const mockUsers: DashboardUser[] = [
   {

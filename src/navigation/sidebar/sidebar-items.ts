@@ -69,7 +69,7 @@ export const sidebarItems: NavGroup[] = [
       { id: "rules", title: "Rules", url: "/rules", icon: ShieldCheck },
       { id: "event-logs", title: "Event Logs", url: "/events", icon: Activity },
       { id: "reports", title: "Reports", url: "/reports", icon: ChartNoAxesCombined },
-      { id: "settings", title: "Settings", url: "/dashboard/settings", icon: Settings2 },
+      { id: "settings", title: "Settings", url: "/settings", icon: Settings2 },
     ],
   },
 ];
