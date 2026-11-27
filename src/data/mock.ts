@@ -90,6 +90,18 @@ export interface EventRecord {
   details: string;
 }
 
+export interface ReportRecord {
+  id: string;
+  date: string;
+  hour: number;
+  cameraCode: string;
+  personLabel: string;
+  eventType: EventRecord["eventType"];
+  alertType: Alert["type"] | null;
+  isFalseAlarm: boolean;
+  alertDelayMinutes: number | null;
+}
+
 export interface DashboardUser {
   id: string;
   name: string;
@@ -525,6 +537,43 @@ export const events: EventRecord[] = Array.from({ length: 60 }, (_, index) => {
     eventType: template.eventType,
     trackId: `TRK-${String(1000 + index).padStart(4, "0")}`,
     details: template.details,
+  };
+});
+
+const reportEventTypes: EventRecord["eventType"][] = [
+  "entry",
+  "exit",
+  "zone presence",
+  "idle",
+  "alert",
+  "entry",
+];
+const reportAlertTypes: Alert["type"][] = [
+  "restricted zone",
+  "loitering",
+  "unknown face",
+  "spoof attempt",
+  "camera offline",
+];
+const reportHours = [8, 9, 9, 10, 11, 11, 12, 13, 14, 15, 16, 17];
+
+export const reportHistory: ReportRecord[] = Array.from({ length: 360 }, (_, index) => {
+  const dayIndex = Math.floor(index / 12);
+  const occurrence = index % 12;
+  const date = new Date(Date.UTC(2026, 10, 27 - dayIndex)).toISOString().slice(0, 10);
+  const alertType = index % 4 === 0 ? reportAlertTypes[Math.floor(index / 4) % reportAlertTypes.length] ?? null : null;
+  const person = people[(index * 5 + dayIndex) % people.length];
+
+  return {
+    id: `RPT-${String(index + 1).padStart(3, "0")}`,
+    date,
+    hour: reportHours[(occurrence + dayIndex) % reportHours.length] ?? 12,
+    cameraCode: cameras[(index + dayIndex) % cameras.length]?.code ?? "CAM-01",
+    personLabel: index % 7 === 0 ? "Unknown" : (person?.name ?? "Unknown"),
+    eventType: reportEventTypes[(occurrence + dayIndex) % reportEventTypes.length] ?? "entry",
+    alertType,
+    isFalseAlarm: alertType !== null && index % 20 === 0,
+    alertDelayMinutes: alertType === null ? null : 3 + ((index * 7) % 18),
   };
 });
 
