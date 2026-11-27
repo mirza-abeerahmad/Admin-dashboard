@@ -12,8 +12,12 @@ export interface Camera {
   protocol: CameraProtocol;
   status: CameraStatus;
   streamStatus: "live" | "offline";
+  streamUrl: string;
   fps: number;
+  targetFps: number;
   resolution: string;
+  uptime: string;
+  lastReconnect: string;
   lastSeen: string;
   liveness: {
     status: LivenessStatus;
@@ -60,6 +64,7 @@ export interface Rule {
   name: string;
   profile: "Home Guard" | "Store Monitor";
   description: string;
+  cameraCodes: string[];
   enabled: boolean;
 }
 
@@ -70,6 +75,28 @@ export interface Zone {
   cameraCode: string;
 }
 
+export interface LivenessCheck {
+  id: string;
+  cameraCode: string;
+  time: string;
+  personLabel: string;
+  score: number;
+  result: "Real" | "Printed photo" | "Screen replay";
+}
+
+export interface ConnectionHealthPoint {
+  id: string;
+  cameraCode: string;
+  time: string;
+  status: "online" | "offline";
+  note: string;
+}
+
+export interface CameraAccessAssignment {
+  cameraCode: string;
+  userId: string;
+}
+
 export const cameras: Camera[] = [
   {
     code: "CAM-01",
@@ -78,8 +105,12 @@ export const cameras: Camera[] = [
     protocol: "RTSP",
     status: "connected",
     streamStatus: "live",
+    streamUrl: "rtsp://192.168.10.11:554/stream",
     fps: 24,
+    targetFps: 25,
     resolution: "1920 × 1080",
+    uptime: "99.2%",
+    lastReconnect: "Today, 08:26",
     lastSeen: "Just now",
     liveness: { status: "spoof-attempt", score: 28 },
   },
@@ -90,8 +121,12 @@ export const cameras: Camera[] = [
     protocol: "IP",
     status: "connected",
     streamStatus: "live",
+    streamUrl: "http://192.168.10.12/stream",
     fps: 25,
+    targetFps: 25,
     resolution: "1920 × 1080",
+    uptime: "99.8%",
+    lastReconnect: "Yesterday, 21:14",
     lastSeen: "1 min ago",
     liveness: { status: "pass", score: 96 },
   },
@@ -102,8 +137,12 @@ export const cameras: Camera[] = [
     protocol: "RTSP",
     status: "attention",
     streamStatus: "offline",
+    streamUrl: "rtsp://192.168.10.13:554/live",
     fps: 0,
+    targetFps: 20,
     resolution: "1280 × 720",
+    uptime: "92.4%",
+    lastReconnect: "Today, 09:10",
     lastSeen: "18 min ago",
     liveness: { status: "not-checked", score: 0 },
   },
@@ -114,12 +153,66 @@ export const cameras: Camera[] = [
     protocol: "IP",
     status: "connected",
     streamStatus: "live",
+    streamUrl: "http://192.168.10.14/video",
     fps: 20,
+    targetFps: 20,
     resolution: "1920 × 1080",
+    uptime: "99.5%",
+    lastReconnect: "Today, 06:32",
     lastSeen: "3 min ago",
     liveness: { status: "pass", score: 94 },
   },
 ];
+
+const livenessCheckSamples = [
+  { time: "09:42", personLabel: "Jordan L.", score: 97 },
+  { time: "09:36", personLabel: "Unknown visitor", score: 34 },
+  { time: "09:29", personLabel: "Alex M.", score: 96 },
+  { time: "09:21", personLabel: "Taylor K.", score: 94 },
+  { time: "09:17", personLabel: "Unrecognized", score: 28 },
+  { time: "09:08", personLabel: "Sam R.", score: 95 },
+  { time: "08:57", personLabel: "Visitor", score: 98 },
+  { time: "08:44", personLabel: "Jordan L.", score: 93 },
+  { time: "08:31", personLabel: "Alex M.", score: 96 },
+  { time: "08:16", personLabel: "Taylor K.", score: 97 },
+] as const;
+
+export const livenessChecks: LivenessCheck[] = cameras.flatMap((camera) =>
+  livenessCheckSamples.map((sample, index) => {
+    const isSpoofAttempt = camera.liveness.status === "spoof-attempt" && (index === 1 || index === 4);
+    const result: LivenessCheck["result"] = isSpoofAttempt
+      ? index === 1
+        ? "Printed photo"
+        : "Screen replay"
+      : "Real";
+
+    return {
+      id: `${camera.code}-LIVE-${String(index + 1).padStart(2, "0")}`,
+      cameraCode: camera.code,
+      time: sample.time,
+      personLabel: sample.personLabel,
+      score: isSpoofAttempt ? sample.score : Math.max(sample.score, 95),
+      result,
+    };
+  }),
+);
+
+const connectionTimeSlots = ["08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45"];
+
+export const connectionHealth: ConnectionHealthPoint[] = cameras.flatMap((camera) =>
+  connectionTimeSlots.map((time, index) => {
+    const hadBriefInterruption = camera.code === "CAM-01" && index === 3;
+    const isOffline = camera.streamStatus === "offline" || hadBriefInterruption;
+
+    return {
+      id: `${camera.code}-HEALTH-${index + 1}`,
+      cameraCode: camera.code,
+      time,
+      status: isOffline ? "offline" : "online",
+      note: isOffline ? "Stream unavailable" : "Connection healthy",
+    };
+  }),
+);
 
 export const people: Person[] = [
   { id: "P-001", name: "Alex Morgan", type: "owner", access: "active" },
@@ -251,12 +344,26 @@ export const mockUsers: DashboardUser[] = [
   { id: "USR-005", name: "Casey Patel", email: "casey@example.test", role: "viewer", status: "invited" },
 ];
 
+export const cameraAccessAssignments: CameraAccessAssignment[] = [
+  { cameraCode: "CAM-01", userId: "USR-001" },
+  { cameraCode: "CAM-01", userId: "USR-002" },
+  { cameraCode: "CAM-01", userId: "USR-004" },
+  { cameraCode: "CAM-02", userId: "USR-001" },
+  { cameraCode: "CAM-02", userId: "USR-003" },
+  { cameraCode: "CAM-03", userId: "USR-001" },
+  { cameraCode: "CAM-03", userId: "USR-002" },
+  { cameraCode: "CAM-04", userId: "USR-001" },
+  { cameraCode: "CAM-04", userId: "USR-003" },
+  { cameraCode: "CAM-04", userId: "USR-004" },
+];
+
 export const rules: Rule[] = [
   {
     id: "RUL-001",
     name: "After-hours entry",
     profile: "Home Guard",
     description: "Flag entry outside the sample schedule.",
+    cameraCodes: ["CAM-01"],
     enabled: true,
   },
   {
@@ -264,6 +371,7 @@ export const rules: Rule[] = [
     name: "Restricted-zone crossing",
     profile: "Home Guard",
     description: "Review movement through private zones.",
+    cameraCodes: ["CAM-01", "CAM-04"],
     enabled: true,
   },
   {
@@ -271,6 +379,7 @@ export const rules: Rule[] = [
     name: "Unknown face review",
     profile: "Home Guard",
     description: "Highlight unmatched sample profiles.",
+    cameraCodes: ["CAM-02"],
     enabled: false,
   },
   {
@@ -278,6 +387,7 @@ export const rules: Rule[] = [
     name: "Stock-room access",
     profile: "Store Monitor",
     description: "Review entry to storage areas.",
+    cameraCodes: ["CAM-04"],
     enabled: true,
   },
   {
@@ -285,6 +395,7 @@ export const rules: Rule[] = [
     name: "Entrance loitering",
     profile: "Store Monitor",
     description: "Flag extended dwell near the entrance.",
+    cameraCodes: ["CAM-01", "CAM-02"],
     enabled: true,
   },
   {
@@ -292,6 +403,7 @@ export const rules: Rule[] = [
     name: "Camera health check",
     profile: "Store Monitor",
     description: "Surface cameras needing attention.",
+    cameraCodes: ["CAM-01", "CAM-02", "CAM-03", "CAM-04"],
     enabled: true,
   },
 ];
