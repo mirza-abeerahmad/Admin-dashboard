@@ -35,8 +35,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { AlertChannel, AlertSeverity, AuditActionType, AuditLogRecord } from "@/data/mock";
 
 type SettingsValues = {
-  telegramToken: string;
-  telegramChatId: string;
   smtpHost: string;
   smtpPort: string;
   smtpUsername: string;
@@ -61,8 +59,6 @@ type SettingsValues = {
 };
 
 const initialSettings: SettingsValues = {
-  telegramToken: "sample-telegram-bot-token",
-  telegramChatId: "-100123456789",
   smtpHost: "smtp.example.test",
   smtpPort: "587",
   smtpUsername: "notifications@example.test",
@@ -73,9 +69,9 @@ const initialSettings: SettingsValues = {
   quietHoursStart: "22:00",
   quietHoursEnd: "07:00",
   severityChannels: {
-    critical: { telegram: true, email: true, dashboard: true },
-    review: { telegram: false, email: true, dashboard: true },
-    info: { telegram: false, email: false, dashboard: true },
+    critical: { "mobile-app": true, email: true, dashboard: true },
+    review: { "mobile-app": false, email: true, dashboard: true },
+    info: { "mobile-app": false, email: false, dashboard: true },
   },
   clipRetentionDays: "30",
   snapshotRetentionDays: "30",
@@ -92,7 +88,7 @@ const initialSettings: SettingsValues = {
 };
 
 const channels: { id: AlertChannel; label: string }[] = [
-  { id: "telegram", label: "Telegram" },
+  { id: "mobile-app", label: "Mobile app" },
   { id: "email", label: "Email" },
   { id: "dashboard", label: "Dashboard" },
 ];
@@ -201,8 +197,8 @@ export default function SettingsPage({ auditLog }: { auditLog: AuditLogRecord[] 
     toast.success("Prototype: settings updated in this view only. Nothing was persisted.");
   }
 
-  function sendTestMessage() {
-    toast.success("Prototype: Telegram test message sent (mock).");
+  function sendTestNotification() {
+    toast.success("Prototype: mobile app test notification sent (mock).");
   }
 
   function sendTestEmail() {
@@ -237,32 +233,12 @@ export default function SettingsPage({ auditLog }: { auditLog: AuditLogRecord[] 
         <TabsContent className="mt-4 flex flex-col gap-4" value="notifications">
           <div className="grid gap-4 xl:grid-cols-2">
             <SettingsCard
-              description="Sample Telegram credentials. They are masked and are not connected to a service."
-              title="Telegram"
+              description="Send push notifications to registered devices using the mobile app. This prototype is not connected to a live service."
+              title="Mobile app"
             >
-              <FieldGroup className="gap-4">
-                <Field>
-                  <FieldLabel htmlFor="settings-telegram-token">Bot token</FieldLabel>
-                  <Input
-                    autoComplete="new-password"
-                    id="settings-telegram-token"
-                    onChange={(event) => updateSetting("telegramToken", event.target.value)}
-                    type="password"
-                    value={settings.telegramToken}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="settings-telegram-chat-id">Chat ID</FieldLabel>
-                  <Input
-                    id="settings-telegram-chat-id"
-                    onChange={(event) => updateSetting("telegramChatId", event.target.value)}
-                    value={settings.telegramChatId}
-                  />
-                </Field>
-                <Button className="w-fit" onClick={sendTestMessage} type="button" variant="outline">
-                  Send test message
-                </Button>
-              </FieldGroup>
+              <Button className="w-fit" onClick={sendTestNotification} type="button" variant="outline">
+                Send test notification
+              </Button>
             </SettingsCard>
 
             <SettingsCard

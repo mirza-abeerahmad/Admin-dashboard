@@ -59,14 +59,17 @@ function SummaryCards() {
   ];
 
   return (
-    <section aria-label="Monitoring summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section
+      aria-label="Monitoring summary"
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3"
+    >
       {summary.map(({ description, href, icon: Icon, label, value }) => (
         <Link
           className="block rounded-xl outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring"
           href={href}
           key={label}
         >
-          <Card className="gap-0 py-4 transition-colors hover:bg-muted/30">
+          <Card className="gap-0 py-3 transition-colors hover:bg-muted/30">
             <CardContent className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-muted-foreground text-sm">{label}</p>
@@ -142,7 +145,7 @@ function CameraSection() {
         </div>
         <Badge variant="outline">{cameras.length} cameras</Badge>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
         {cameras.map((camera) => (
           <CameraCard camera={camera} key={camera.code} />
         ))}
@@ -163,7 +166,7 @@ function AlertsPanel() {
         </div>
         <Badge variant="secondary">{openAlerts.length} open</Badge>
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
         {openAlerts.map((alert) => {
           const camera = cameras.find((item) => item.code === alert.cameraCode);
 
@@ -300,12 +303,15 @@ function RecentEventsList() {
           </Link>
         </Button>
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
         {recentEvents.map((event) => {
           const camera = cameras.find((item) => item.code === event.cameraCode);
 
           return (
-            <div className="flex items-start justify-between gap-3 border-b pb-3 last:border-0 last:pb-0" key={event.id}>
+            <div
+              className="border-border flex items-start justify-between gap-3 rounded-lg border p-3"
+              key={event.id}
+            >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{event.activity}</p>
                 <p className="text-muted-foreground mt-1 truncate text-xs">
@@ -354,7 +360,7 @@ function QuickActions() {
 
 export function NeuroSightOverview() {
   return (
-    <main className="@container/main mx-auto flex max-w-screen-2xl flex-col gap-6">
+    <main className="@container/main mx-auto flex max-w-screen-2xl flex-col gap-4">
       <PageHeader
         actions={
           <>
@@ -379,15 +385,19 @@ export function NeuroSightOverview() {
       <DemoBanner />
       <SummaryCards />
       <QuickActions />
-      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(19rem,0.85fr)]">
-        <CameraSection />
-        <div className="grid content-start gap-4">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <CameraSection />
+        </div>
+        <div className="grid content-start gap-3 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <AlertsPanel />
           <CameraHealthSummary />
           <MonitoringProfile />
         </div>
+        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
+          <RecentEventsList />
+        </div>
       </div>
-      <RecentEventsList />
     </main>
   );
 }

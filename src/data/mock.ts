@@ -4,7 +4,7 @@ export type LivenessStatus = "pass" | "spoof-attempt" | "not-checked";
 export type PersonType = "owner" | "staff" | "family" | "visitor";
 export type AlertSeverity = "critical" | "review" | "info";
 export type AlertStatus = "open" | "acknowledged" | "false-alarm";
-export type AlertChannel = "telegram" | "email" | "dashboard";
+export type AlertChannel = "mobile-app" | "email" | "dashboard";
 export type AlertDeliveryStatus = "sent" | "failed";
 export type UserRole = "owner" | "viewer" | "staff-agent";
 export type UserPermissionKey =
@@ -140,7 +140,7 @@ export interface Rule {
 }
 
 export type RuleProfile = "Home Guard" | "Store Monitor";
-export type RuleChannel = "telegram" | "email" | "dashboard";
+export type RuleChannel = "mobile-app" | "email" | "dashboard";
 export type ZoneType = "restricted" | "counter" | "entrance";
 
 export interface RuleTemplate {
@@ -369,7 +369,7 @@ export const alerts: Alert[] = [
     personLabel: "Unknown",
     sentAt: "09:41",
     reviewedAt: null,
-    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-002",
@@ -383,7 +383,7 @@ export const alerts: Alert[] = [
     personLabel: "Robin Ellis",
     sentAt: "09:36",
     reviewedAt: null,
-    delivery: { telegram: "sent", email: "failed", dashboard: "sent" },
+    delivery: { "mobile-app": "sent", email: "failed", dashboard: "sent" },
   },
   {
     id: "ALT-003",
@@ -397,7 +397,7 @@ export const alerts: Alert[] = [
     personLabel: "Unknown",
     sentAt: "09:28",
     reviewedAt: null,
-    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-004",
@@ -411,7 +411,7 @@ export const alerts: Alert[] = [
     personLabel: "Unknown",
     sentAt: "09:18",
     reviewedAt: null,
-    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-005",
@@ -425,7 +425,7 @@ export const alerts: Alert[] = [
     personLabel: "Unknown",
     sentAt: "09:10",
     reviewedAt: null,
-    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-006",
@@ -439,7 +439,7 @@ export const alerts: Alert[] = [
     personLabel: "Charlie Woods",
     sentAt: "08:57",
     reviewedAt: "09:12",
-    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "sent", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-007",
@@ -453,7 +453,7 @@ export const alerts: Alert[] = [
     personLabel: "Jordan Lee",
     sentAt: "08:42",
     reviewedAt: "09:01",
-    delivery: { telegram: "failed", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "failed", email: "sent", dashboard: "sent" },
   },
   {
     id: "ALT-008",
@@ -467,7 +467,7 @@ export const alerts: Alert[] = [
     personLabel: "Unknown",
     sentAt: "08:31",
     reviewedAt: "08:49",
-    delivery: { telegram: "sent", email: "sent", dashboard: "sent" },
+    delivery: { "mobile-app": "sent", email: "sent", dashboard: "sent" },
   },
 ];
 
@@ -835,7 +835,7 @@ export const rules: Rule[] = [
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     severity: "critical",
     cooldownMinutes: 5,
-    channels: ["telegram", "dashboard"],
+    channels: ["mobile-app", "dashboard"],
     enabled: true,
   },
   {
@@ -899,7 +899,7 @@ export const rules: Rule[] = [
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     severity: "review",
     cooldownMinutes: 10,
-    channels: ["telegram", "dashboard"],
+    channels: ["mobile-app", "dashboard"],
     enabled: true,
   },
   {
@@ -931,7 +931,7 @@ export const rules: Rule[] = [
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     severity: "review",
     cooldownMinutes: 5,
-    channels: ["telegram", "email", "dashboard"],
+    channels: ["mobile-app", "email", "dashboard"],
     enabled: true,
   },
   {
@@ -947,7 +947,7 @@ export const rules: Rule[] = [
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     severity: "critical",
     cooldownMinutes: 5,
-    channels: ["telegram", "email", "dashboard"],
+    channels: ["mobile-app", "email", "dashboard"],
     enabled: true,
   },
 ];

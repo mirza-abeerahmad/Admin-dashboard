@@ -10,7 +10,7 @@ import {
   Mail,
   Pencil,
   Plus,
-  Send,
+  Smartphone,
   ShieldCheck,
   Trash2,
   type LucideIcon,
@@ -87,7 +87,7 @@ import {
 type RuleDraft = Omit<Rule, "id">;
 
 const channels: { value: RuleChannel; label: string; icon: LucideIcon }[] = [
-  { value: "telegram", label: "Telegram", icon: Send },
+  { value: "mobile-app", label: "Mobile app", icon: Smartphone },
   { value: "email", label: "Email", icon: Mail },
   { value: "dashboard", label: "Dashboard", icon: LayoutDashboard },
 ];

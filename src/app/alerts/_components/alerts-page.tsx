@@ -10,7 +10,7 @@ import {
   Clock3,
   LayoutDashboard,
   Mail,
-  MessageCircle,
+  Smartphone,
   ShieldAlert,
   XCircle,
 } from "lucide-react";
@@ -47,8 +47,8 @@ const alertTypes: Alert["type"][] = [
   "spoof attempt",
   "camera offline",
 ];
-const deliveryChannels: { id: AlertChannel; label: string; Icon: typeof MessageCircle }[] = [
-  { id: "telegram", label: "Telegram", Icon: MessageCircle },
+const deliveryChannels: { id: AlertChannel; label: string; Icon: typeof Smartphone }[] = [
+  { id: "mobile-app", label: "Mobile app", Icon: Smartphone },
   { id: "email", label: "Email", Icon: Mail },
   { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
 ];
